@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AntiQuizletAJ222</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e28;
+    --border: #252a38;
+    --accent: #5b8cff;
+    --accent2: #a78bfa;
+    --gold: #f0b429;
+    --green: #34d399;
+    --red: #f87171;
+    --text: #e8eaf0;
+    --text-dim: #7a8099;
+    --text-muted: #4a5068;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Georgia', 'Times New Roman', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* — Background mesh — */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(91,140,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(167,139,250,0.07) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* — Layout — */
+  .shell {
+    position: relative;
+    z-index: 1;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* — Header — */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 0 0;
+    margin-bottom: 10px;
+  }
+  .logo {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    font-family: 'Georgia', serif;
+  }
+  .logo span { color: var(--accent); }
+
+  /* — Tabs — */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 5px;
+    margin: 24px 0 32px;
+  }
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 0.92rem;
+    padding: 10px 18px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all .22s ease;
+    letter-spacing: 0.2px;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .tab-btn:hover:not(.active) { color: var(--text); background: var(--surface2); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* — Topic selector — */
+  .section-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .topic-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all .2s ease;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .topic-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .topic-card.selected { border-color: var(--accent); }
+  .topic-card.selected::before { opacity: 0.07; }
+  .topic-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .topic-card .topic-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    position: relative;
+  }
+  .topic-card .topic-count {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    position: relative;
+  }
+  .topic-card .check-icon {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity .2s;
+    font-size: 11px;
+    color: white;
+  }
+  .topic-card.selected .check-icon { opacity: 1; }
+
+  /* — Start button — */
+  .start-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 13px 32px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s ease;
+    letter-spacing: 0.2px;
+  }
+  .btn-primary:hover { background: #4a7cf0; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(91,140,255,0.3); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .start-hint {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  /* — Quiz arena — */
+  #quiz-arena { display: none; }
+  #quiz-arena.visible { display: block; animation: fadeIn .4s ease; }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Progress */
+  .progress-bar-wrap {
+    background: var(--surface);
+    border-radius: 50px;
+    height: 6px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 50px;
+    transition: width .5s ease;
+  }
+  .progress-label {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Question card */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 36px 30px;
+    margin-bottom: 20px;
+    position: relative;
+    transition: border-color .3s;
+  }
+  .q-card.correct { border-color: var(--green); background: rgba(52,211,153,0.04); }
+  .q-card.wrong { border-color: var(--red); background: rgba(248,113,113,0.04); }
+
+  .q-topic-badge {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--accent);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .q-topic-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .q-ask-label {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .q-term {
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 1.55;
+    margin-bottom: 14px;
+    letter-spacing: -0.1px;
+    color: var(--text);
+    border-left: 3px solid var(--accent2);
+    padding-left: 14px;
+  }
+  .q-hint {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+
+  .answer-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 1rem;
+    padding: 14px 18px;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color .2s;
+    line-height: 1.5;
+  }
+  .answer-input:focus { border-color: var(--accent); }
+  .answer-input::placeholder { color: var(--text-muted); }
+  .answer-input:disabled { opacity: 0.6; }
+
+  /* Action row */
+  .action-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    align-items: center;
+  }
+  .btn-check {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+  .btn-check:hover { background: #4a7cf0; transform: translateY(-1px); }
+  .btn-skip {
+    background: none;
+    border: 1.5px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 50px;
+    padding: 11px 22px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+  .btn-skip:hover { border-color: var(--text-dim); color: var(--text); }
+  .btn-next {
+    background: var(--green);
+    color: #0d0f14;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s ease;
+    display: none;
+  }
+  .btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(52,211,153,0.25); }
+
+  /* Feedback */
+  .feedback-box {
+    margin-top: 18px;
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    display: none;
+  }
+  .feedback-box.show { display: block; animation: fadeIn .3s ease; }
+  .feedback-box.correct-fb { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.25); }
+  .feedback-box.wrong-fb { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2); }
+  .feedback-label { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .correct-fb .feedback-label { color: var(--green); }
+  .wrong-fb .feedback-label { color: var(--red); }
+  .correct-answer-text { color: var(--text-dim); margin-top: 6px; }
+  .correct-answer-text strong { color: var(--text); }
+
+  /* Score summary */
+  #score-summary {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 36px;
+    text-align: center;
+    animation: fadeIn .4s ease;
+  }
+  #score-summary.visible { display: block; }
+  .score-emoji { font-size: 3rem; margin-bottom: 16px; }
+  .score-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+  .score-subtitle { font-family: 'Helvetica Neue', Arial, sans-serif; color: var(--text-dim); font-size: 0.95rem; margin-bottom: 30px; }
+  .score-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 2.2rem; font-weight: 700; }
+  .stat-num.green { color: var(--green); }
+  .stat-num.red { color: var(--red); }
+  .stat-num.gold { color: var(--gold); }
+  .stat-lbl { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 0.8rem; color: var(--text-dim); margin-top: 2px; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ─── GLOSSARY TAB ─── */
+  .glossary-search {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    color: var(--text);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.95rem;
+    padding: 12px 22px;
+    width: 100%;
+    outline: none;
+    margin-bottom: 28px;
+    transition: border-color .2s;
+  }
+  .glossary-search:focus { border-color: var(--accent); }
+  .glossary-search::placeholder { color: var(--text-muted); }
+
+  .topic-section { margin-bottom: 32px; }
+  .topic-section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    cursor: pointer;
+    user-select: none;
+    padding: 4px 0;
+  }
+  .topic-section-header h3 {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .topic-section-header .count-badge {
+    background: var(--surface2);
+    color: var(--text-dim);
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    padding: 2px 10px;
+    border: 1px solid var(--border);
+  }
+  .toggle-arrow {
+    margin-left: auto;
+    color: var(--text-muted);
+    transition: transform .25s ease;
+    font-style: normal;
+    font-size: 0.85rem;
+  }
+  .topic-section.collapsed .toggle-arrow { transform: rotate(-90deg); }
+
+  .definitions-list { display: grid; gap: 8px; }
+  .topic-section.collapsed .definitions-list { display: none; }
+
+  .def-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 16px;
+    align-items: start;
+    transition: border-color .2s;
+  }
+  .def-row:hover { border-color: var(--border); }
+  .def-row.hidden { display: none; }
+  .def-term {
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .def-meaning {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .def-row .def-term-mobile { display: none; }
+
+  @media (max-width: 580px) {
+    .def-row { grid-template-columns: 1fr; gap: 6px; }
+    .q-term { font-size: 1.3rem; }
+    .q-card { padding: 24px 20px; }
+    .score-stats { gap: 20px; }
+    #score-summary { padding: 36px 20px; }
+  }
+
+  /* Divider */
+  .topic-section-header .line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Shuffle chip */
+  .chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all .2s;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active-chip { border-color: var(--gold); color: var(--gold); background: rgba(240,180,41,0.06); }
+  /* Mode toggle */
+  .mode-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .mode-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 50px;
+    padding: 10px 22px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+  .mode-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(91,140,255,0.08);
+    font-weight: 700;
+  }
+  .mode-btn:hover:not(.active) { border-color: var(--text-dim); color: var(--text); }
+
+  /* Count controls */
+  .count-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .count-label { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 0.88rem; color: var(--text-dim); white-space: nowrap; }
+  .count-sublabel { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 0.82rem; color: var(--text-muted); }
+  .count-range-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .count-input {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.92rem;
+    padding: 6px 10px;
+    width: 70px;
+    text-align: center;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .count-input:focus { border-color: var(--accent); }
+
+  /* Quiz top bar with exit */
+  .quiz-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .btn-exit {
+    background: none;
+    border: 1.5px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 50px;
+    padding: 7px 16px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-exit:hover { border-color: var(--text-dim); color: var(--text); }
+
+  /* Test options */
+  .test-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .test-option {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: all .18s ease;
+    text-align: left;
+    color: var(--text);
+    position: relative;
+  }
+  .test-option:hover:not(.disabled) { border-color: var(--accent); background: rgba(91,140,255,0.07); }
+  .test-option.correct-opt { border-color: var(--green); background: rgba(52,211,153,0.1); color: var(--green); cursor: default; }
+  .test-option.wrong-opt { border-color: var(--red); background: rgba(248,113,113,0.07); color: var(--red); cursor: default; }
+  .test-option.disabled { cursor: default; opacity: 0.5; }
+  .test-only-badge {
+    display: inline-block;
+    background: rgba(167,139,250,0.18);
+    color: var(--accent2);
+    border-radius: 50px;
+    padding: 1px 7px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .topic-card.locked {
+    opacity: 0.38;
+    cursor: not-allowed;
+    border-style: dashed;
+  }
+  .topic-card.locked .check-icon { display: none; }
+
+  .btn-mark-correct {
+    background: none;
+    border: 1px solid rgba(52,211,153,0.35);
+    color: rgba(52,211,153,0.7);
+    border-radius: 50px;
+    padding: 7px 14px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-mark-correct:hover { border-color: var(--green); color: var(--green); background: rgba(52,211,153,0.08); }
+
+  /* Question navigation row */
+  .q-nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .q-nav-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 50px;
+    padding: 7px 18px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .q-nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .q-nav-btn:disabled { opacity: 0.25; cursor: default; }
+  .q-nav-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 180px;
+  }
+  .q-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background .2s;
+    cursor: pointer;
+  }
+  .q-dot.current { background: var(--accent); transform: scale(1.3); }
+  .q-dot.ok { background: var(--green); }
+  .q-dot.err { background: var(--red); }
+  .q-dot.skipped { background: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="logo">Anti<span>QuizletAJ222</span></div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('study')">📚 Study</button>
+    <button class="tab-btn" onclick="switchTab('glossary')">📖 All Definitions</button>
+  </div>
+
+  <!-- ======== STUDY TAB ======== -->
+  <div id="tab-study" class="tab-panel active">
+
+    <div id="setup-panel">
+      <p class="section-title">Mode</p>
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="mode-type" onclick="setMode('type')">✏️ Type Answer</button>
+        <button class="mode-btn" id="mode-test" onclick="setMode('test')">🧪 Multiple Choice</button>
+      </div>
+
+      <p class="section-title" style="margin-top:24px">Select Topics</p>
+      <div class="topics-grid" id="topics-grid"></div>
+
+      <div id="count-controls" class="count-row">
+        <span class="count-label" id="count-label-ordered">Questions per topic:</span>
+        <div id="count-ordered" class="count-range-wrap">
+          <span class="count-sublabel">from</span>
+          <input type="number" class="count-input" id="count-min" min="1" value="1" oninput="updateStartBtn()">
+          <span class="count-sublabel">to</span>
+          <input type="number" class="count-input" id="count-max" min="1" value="999" oninput="updateStartBtn()">
+        </div>
+        <div id="count-shuffled" class="count-range-wrap" style="display:none">
+          <span class="count-sublabel">Total questions:</span>
+          <input type="number" class="count-input" id="count-total" min="1" value="20" oninput="updateStartBtn()">
+        </div>
+      </div>
+
+      <div class="start-row">
+        <button class="btn-primary" id="start-btn" onclick="startQuiz()" disabled>Start</button>
+        <span class="chip active-chip" id="shuffle-chip" onclick="toggleShuffle()" title="Shuffle cards">🔀 Shuffle</span>
+        <span class="start-hint" id="start-hint">Select at least one topic</span>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quiz-arena">
+      <div class="quiz-topbar">
+        <button class="btn-exit" onclick="exitToSetup()">← Home</button>
+        <div style="flex:1"></div>
+        <span id="score-text">✓ 0 &nbsp; ✗ 0</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="progress-label">
+        <span id="progress-text">Question 1 of 10</span>
+        <span></span>
+      </div>
+
+      <div class="q-card" id="q-card">
+        <div class="q-topic-badge" id="q-topic-badge">Topic</div>
+        <div class="q-ask-label" id="q-ask-label">💡 What is the term?</div>
+        <div class="q-term" id="q-term">Definition</div>
+        <div class="q-hint" id="q-hint"></div>
+
+        <!-- Typing mode -->
+        <div id="type-section">
+          <textarea
+            class="answer-input"
+            id="answer-input"
+            placeholder="Type the term..."
+            onkeydown="handleKey(event)"
+          ></textarea>
+          <div class="action-row">
+            <button class="btn-check" id="btn-check" onclick="checkAnswer()">Check</button>
+            <button class="btn-skip" id="btn-skip" onclick="skipCard()">Skip</button>
+            <button class="btn-mark-correct" id="btn-mark-correct" onclick="markCorrect()" style="display:none">✓ Correct</button>
+            <button class="btn-next" id="btn-next" onclick="goNext()" style="display:none">Next →</button>
+          </div>
+        </div>
+
+        <!-- Test mode -->
+        <div id="test-section" style="display:none">
+          <div class="test-options" id="test-options"></div>
+          <div class="action-row">
+            <button class="btn-next" id="btn-next-test" onclick="goNext()" style="display:none">Next →</button>
+          </div>
+        </div>
+
+        <div class="feedback-box" id="feedback-box">
+          <div class="feedback-label" id="feedback-label"></div>
+          <div id="feedback-body"></div>
+          <div class="correct-answer-text" id="correct-answer-area"></div>
+        </div>
+
+        <!-- Question navigation (shown after answering) -->
+        <div class="q-nav-row" id="q-nav-row" style="display:none">
+          <button class="q-nav-btn" id="q-nav-prev" onclick="goPrev()">‹ Back</button>
+          <span class="q-nav-dots" id="q-nav-dots"></span>
+          <button class="q-nav-btn" id="q-nav-next" onclick="goNext()">Forward ›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCORE -->
+    <div id="score-summary">
+      <div class="score-emoji" id="score-emoji">🎉</div>
+      <div class="score-title" id="score-title">Session Complete!</div>
+      <div class="score-subtitle" id="score-subtitle"></div>
+      <div class="score-stats">
+        <div class="stat-item">
+          <div class="stat-num green" id="stat-correct">0</div>
+          <div class="stat-lbl">Correct</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num red" id="stat-wrong">0</div>
+          <div class="stat-lbl">Errors</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num gold" id="stat-pct">0%</div>
+          <div class="stat-lbl">Score</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:0">
+        <button class="btn-primary" onclick="exitToSetup()" style="background:var(--surface2);border:1.5px solid var(--border);color:var(--text-dim);" onmouseover="this.style.background='var(--surface)';this.style.color='var(--text)'" onmouseout="this.style.background='var(--surface2)';this.style.color='var(--text-dim)'">← Back to Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== GLOSSARY TAB ======== -->
+  <div id="tab-glossary" class="tab-panel">
+    <input
+      class="glossary-search"
+      type="text"
+      placeholder="Search terms and definitions..."
+      oninput="filterGlossary(this.value)"
+    />
+    <div id="glossary-content"></div>
+  </div>
+</div>
+
+<script>
+/* ────────────────────────────────────────────────
+   DATA  —  замените этот объект своими данными
+   ──────────────────────────────────────────────── */
+const DATA = {
+  "Phrasal Verbs": [
+    { term: "to carry out", definition: "to conduct, to do (provést)", hint: "They carried out an experiment." },
+    { term: "to bring about", definition: "to cause to happen (způsobit)", hint: "The demonstrations brought about a change." },
+    { term: "to come about", definition: "to happen, or start to happen (stát se, udát se)", hint: "How did the problem come about?" },
+    { term: "to account for sth (explain)", definition: "to give a reason for something, to explain (vysvětlovat, zdůvodnit)", hint: "Various factors may account for this increase." },
+    { term: "to account for (form)", definition: "to form the total of something (tvořit díl/část)", hint: "Students account for the vast majority of our customers." },
+    { term: "to consist of", definition: "to be comprised of, to be made of (skládat se z)", hint: "The team consists of four Europeans and two Americans." },
+    { term: "to focus on", definition: "to deal with, to concentrate on (soustředit se na)", hint: "This report focuses on the new strategies." },
+    { term: "to expand on / to build on", definition: "to give more details about what was said/written (navazovat na, stavět na)", hint: "My work builds on A. H. Maslow's theory." },
+    { term: "to be devoted to / dedicated to", definition: "to use a space, area, time, etc., for a particular purpose (být věnovaný čemu)", hint: "Half his speech was devoted to the issue of unemployment." },
+    { term: "to refer to", definition: "to mention or speak about somebody or something (odkazovat na)", hint: "He referred to the fact that we are undergoing a crisis." },
+    { term: "to point out that", definition: "to draw attention to a fact (upozornit, zdůraznit)", hint: "I would like to point out that we are running out of resources." },
+    { term: "to put forward", definition: "to offer (a proposal / a plan / etc.) for consideration (nabídnout, navrhnout, předložit)", hint: "The proposals you put forward deserve our attention." },
+    { term: "to allude to", definition: "to refer to (odkazovat na, zmiňovat)", hint: "He alluded to problems with the new computers." },
+    { term: "to be attributed to", definition: "to be the result of (být přičítán/připisován čemu/komu)", hint: "This work is attributed to professor Smith." },
+    { term: "to bear out", definition: "to confirm (potvrdit)", hint: "These findings bear out the previous assumption." },
+    { term: "to point towards", definition: "to make it seem likely that a particular fact is true or that a particular event will happen (naznačovat, poukazovat na)", hint: "Our finding points towards definite progress." },
+    { term: "to be based on", definition: "to use an idea, a fact, a situation, etc., as the point from which something can be developed (být postaven na, opírat se o)", hint: "This recommendation is based on our research." },
+    { term: "to arrive at", definition: "to reach an agreement about something (dojít k něčemu)", hint: "We argued for hours and eventually arrived at a decision." },
+    { term: "to follow up with", definition: "to do something in addition to what you have already done in order to be certain of achieving your aim (navázat na něco čím)", hint: "We always follow up the phone call with a written confirmation." },
+    { term: "to factor in", definition: "to account for something while making a decision or analysis (započítat, zahrnout, vzít v potaz)", hint: "We must factor in the age of the patients." },
+    { term: "to narrow down", definition: "to reduce the number of possibilities or choices (zredukovat, snížit)", hint: "We narrowed the number of candidates down from ten to three." },
+    { term: "to be subjected to", definition: "to be exposed to (být vystaven čemu)", hint: "They were subjected to unfair treatment." },
+    { term: "to dispense with", definition: "to get rid of or do without something (zbavit se, upustit od)", hint: "Let's dispense with formalities and get right down to business." },
+    { term: "to phase in", definition: "to introduce something gradually or in stages (postupně zavést)", hint: "They are going to phase in the new system." },
+    { term: "to sum up", definition: "to summarize (shrnout, zrekapitulovat)", hint: "To sum it up, this approach will be beneficial for everyone." },
+    { term: "to rule out", definition: "to exclude a possibility (vyloučit jako možnost)", hint: "He refused to rule out the possibility." },
+    { term: "to contribute to", definition: "to help to cause an event or situation to happen (přispět k)", hint: "Everybody must contribute to the new scheme." },
+    { term: "to result in", definition: "to lead to (vést, vyústit v, mít za následek)", hint: "The fire resulted in damage to their property." }
+  ],
+
+  "Abbreviations & Acronyms": [
+    { term: "#", definition: "number", hint: "Do you have invoice #322034?" },
+    { term: "a/c", definition: "account", hint: "Can you email me the details for a/c number 22-356?" },
+    { term: "AGM", definition: "annual general meeting", hint: "Shareholders voted at the AGM." },
+    { term: "anon.", definition: "anonymous" },
+    { term: "apt.", definition: "apartment", hint: "He's in apt. 204." },
+    { term: "ASAP", definition: "as soon as possible", hint: "Call me asap." },
+    { term: "attn.", definition: "for the attention of", hint: "Attn: Sarah Jones." },
+    { term: "approx.", definition: "approximately", hint: "Expecting approx. 300 people at the conference." },
+    { term: "b.", definition: "born", hint: "Mozart (b. 1756)" },
+    { term: "bcc.", definition: "blind copy to", hint: "Can you please bcc human resources in the email?" },
+    { term: "c.", definition: "circa, around", hint: "He was born c. 1750." },
+    { term: "C", definition: "century", hint: "20thC" },
+    { term: "cc", definition: "copy to", hint: "Make sure you cc the boss." },
+    { term: "CEO", definition: "Chief Executive Officer", hint: "New CEO hired." },
+    { term: "cf.", definition: "compare", hint: "Sales in the third quarter increased. cf. previous year." },
+    { term: "CFO", definition: "Chief Financial Officer", hint: "CFO on vacation till end of week." },
+    { term: "c/o", definition: "care of (used on a letter to sb staying at another person's house)", hint: "Ralph Sawyer c/o Accounts" },
+    { term: "cont. / contd.", definition: "continue", hint: "Contd. next week." },
+    { term: "d.", definition: "died", hint: "Mozart (d. 1791)" },
+    { term: "dept.", definition: "department", hint: "Send all communications to the publicity dept." },
+    { term: "d.o.b.", definition: "date of birth", hint: "D.O.B. 25-4-82" },
+    { term: "e.g.", definition: "for example", hint: "Bring items required for presentation — e.g. laptop, product samples, etc." },
+    { term: "esp.", definition: "especially", hint: "I miss Japanese food, esp. ramen and sushi!" },
+    { term: "est.", definition: "established", hint: "Starbucks (est. 1971) now has about 20,000 stores." },
+    { term: "ETA", definition: "estimated time of arrival", hint: "ETA is 10.30am." },
+    { term: "etc.", definition: "et cetera, and so on", hint: "The meeting covered the project schedule, budget, marketing plan etc." },
+    { term: "fig.", definition: "figure", hint: "...as shown in fig. 3" },
+    { term: "fwd", definition: "forward (to)", hint: "Please fwd to Bill." },
+    { term: "HR", definition: "Human Resources", hint: "You'll need to talk to HR." },
+    { term: "i.e.", definition: "that is, which means, in other words", hint: "We visited both the old and new capitals of Japan i.e. Kyoto and Tokyo." },
+    { term: "incl.", definition: "to include, including", hint: "Batteries incl." },
+    { term: "max.", definition: "maximum", hint: "Max. temperature: 180°C" },
+    { term: "min.", definition: "minimum", hint: "Min. cost: $200 per person" },
+    { term: "misc.", definition: "miscellaneous", hint: "Responsibilities include misc. office tasks." },
+    { term: "msg.", definition: "message", hint: "Msg: PC upgraded and new software installed." },
+    { term: "n/a", definition: "not applicable/available", hint: "Comes in three colours: red, white, black — n/a." },
+    { term: "N.B.", definition: "it is important to notice (nota bene)", hint: "N.B. Closed Christmas Day and New Year's Day." },
+    { term: "no.", definition: "number", hint: "Beckham is no. 23." },
+    { term: "p. / pp.", definition: "page/pages", hint: "Turn to p. 7 for more information. Marketing plan is on pp. 23-30." },
+    { term: "p.a.", definition: "per annum / per year", hint: "His salary is more than $1m p.a." },
+    { term: "pls", definition: "please", hint: "Pls call before 4." },
+    { term: "PR", definition: "Public Relations", hint: "She's in charge of PR." },
+    { term: "P.S. / p.s.", definition: "post scriptum, written after, postscript (only used in writing)", hint: "p.s. I'll be back to work on the 5th." },
+    { term: "p.t.o.", definition: "please turn over (the page)", hint: "For more information p.t.o." },
+    { term: "qty.", definition: "quantity", hint: "Item number: 3847c Qty. 6" },
+    { term: "R&D", definition: "Research and Development", hint: "He's been in R&D for about 7 years." },
+    { term: "re", definition: "regarding, concerning, with reference to", hint: "Call Morgan re Tuesday's appointment." },
+    { term: "RSVP", definition: "please reply — from French: répondez s'il vous plaît", hint: "RSVP by June 1st." },
+    { term: "TBA", definition: "to be admitted, to be announced", hint: "Meeting on Wednesday, but time is TBA." },
+    { term: "vs.", definition: "versus, against", hint: "We watched Japan vs. Australia." },
+    { term: "24/7", definition: "24 hours a day, seven days a week", hint: "The convenience store on the corner is open 24/7." }
+  ],
+
+  "Business Idioms": [
+    { term: "a tough break", definition: "something unfortunate that happens; misfortune; setback" },
+    { term: "ahead of the curve", definition: "to be more advanced than the competition" },
+    { term: "ahead of the pack", definition: "to be better or more successful than the competition" },
+    { term: "at stake", definition: "at risk" },
+    { term: "back to square one", definition: "to start something over again" },
+    { term: "back to the drawing board", definition: "to start something over and go back to the planning stage" },
+    { term: "backroom deal", definition: "an agreement or decision that is made without the public knowing about it" },
+    { term: "ballpark number/figure", definition: "a very inexact estimate" },
+    { term: "behind someone's back", definition: "to do something without someone's knowledge and in an unfair way" },
+    { term: "behind the scenes", definition: "something that happens in secret or not in front of the general public" },
+    { term: "big picture", definition: "everything that is involved with a particular situation" },
+    { term: "blue-collar / white-collar worker", definition: "blue-collar: someone who works with his hands (manufacturing, construction). White-collar: someone who works in an office (customer service, management, sales)" },
+    { term: "by the book", definition: "to do things according to company policy or the law; to follow the rules 100%" },
+    { term: "call it a day", definition: "to decide to stop working for the day" },
+    { term: "catch someone off guard", definition: "to surprise someone by doing something that he or she was not expecting" },
+    { term: "cave (or cave in)", definition: "to give in or agree to something that someone previously did not want to accept" },
+    { term: "change of pace", definition: "something different from a normal routine or schedule" },
+    { term: "come up short", definition: "to try to achieve something but fail; to achieve a goal, but not completely" },
+    { term: "corner a market", definition: "to dominate a particular market" },
+    { term: "cut corners", definition: "to take shortcuts and find an easier or cheaper way to do something" },
+    { term: "cut one's losses", definition: "to stop doing something that is unproductive and won't ever generate results" },
+    { term: "cut-throat", definition: "to describe something that is very intense, aggressive, and merciless" },
+    { term: "diamond in the rough", definition: "something or someone that has a lot of potential but first requires a lot of work" },
+    { term: "easy come, easy go", definition: "something gained easily is also lost easily; often used after something has been lost" },
+    { term: "from the ground up", definition: "to start a business, project, or something else from zero" },
+    { term: "game plan", definition: "a strategy or plan" },
+    { term: "get back in/into the swing of things", definition: "to get used to doing something again after having a break from that activity" },
+    { term: "get down to business", definition: "to stop making small talk and start talking about serious topics related to business" },
+    { term: "get something off the ground", definition: "to start a project or business" },
+    { term: "get the ball rolling", definition: "to start something (a project, for example)" },
+    { term: "get/be on the good side of someone", definition: "when someone likes you" },
+    { term: "get/have one's foot in the door", definition: "to take a low-level position with a company with the goal of eventually getting a better position with the same company" },
+    { term: "give someone a pat on the back", definition: "to tell someone that they did a good job" },
+    { term: "give the thumbs-down", definition: "to deny approval" },
+    { term: "give the thumbs-up", definition: "to give approval" },
+    { term: "go broke", definition: "to go bankrupt or to lose all the money a person or business had" },
+    { term: "go down the drain", definition: "to waste or lose something" },
+    { term: "go the extra mile", definition: "to do more than what people expect" },
+    { term: "go through the roof", definition: "to rapidly increase" },
+    { term: "grey area / gray area", definition: "something undefined and not easily categorized" },
+    { term: "ground-breaking", definition: "new and innovative" },
+    { term: "hands are tied", definition: "not to have control over a situation" },
+    { term: "have someone's work cut out", definition: "to have a lot of work to do or a particularly difficult assignment" },
+    { term: "hit the nail on the head", definition: "to do or say something 100% correctly" },
+    { term: "in a nutshell", definition: "in a few words" },
+    { term: "in full swing", definition: "completely started and in progress or moving as fast as it ever will" },
+    { term: "in the black", definition: "making a profit" },
+    { term: "in the driver's seat", definition: "to be in control" },
+    { term: "in the red", definition: "not profitable and is operating at a loss" },
+    { term: "keep one's eye on the ball", definition: "to give something one's full attention and to not lose focus" },
+    { term: "last straw", definition: "the last annoyance, disturbance, or betrayal which causes someone to give up, lose their patience, or become angry" },
+    { term: "learn the ropes", definition: "to learn the basics of something" },
+    { term: "long shot", definition: "something that has a very low probability of happening" },
+    { term: "loophole", definition: "a small mistake in an agreement or law that gives someone the chance to avoid having to do something" },
+    { term: "lose ground", definition: "to lose some type of advantage (market share, for example) to a competitor" },
+    { term: "lose-lose situation (no-win situation)", definition: "a negative outcome regardless of what decision is made" },
+    { term: "nine-to-five", definition: "a job during normal working hours (9 a.m. to 5 p.m.)" },
+    { term: "no brainer", definition: "a decision or choice that is very easy to make and requires very little thought" },
+    { term: "no strings attached", definition: "something that is given without expecting anything in return" },
+    { term: "not going to fly", definition: "a solution that isn't effective" },
+    { term: "no time to lose", definition: "there is a lot of pressure to finish something quickly" },
+    { term: "off the top of one's head", definition: "to give a response without thinking about it much or doing any research on the subject" },
+    { term: "on a roll", definition: "to have several successes in a row" },
+    { term: "on the ball", definition: "to be alert and aware of things" },
+    { term: "on the same page", definition: "to be in agreement about something" },
+    { term: "on top of something", definition: "to be in control of a situation and aware of changes" },
+    { term: "on your toes", definition: "to be alert" },
+    { term: "out in the open", definition: "to be public knowledge and not hidden from people" },
+    { term: "out of the loop", definition: "to not know something that a select group of people knows" },
+    { term: "pink slip", definition: "to be fired by one's employer" },
+    { term: "play hardball", definition: "to be competitive in a cruel and merciless way" },
+    { term: "put all one's eggs in one basket", definition: "to rely on only one thing to bring success" },
+    { term: "put the cart before the horse", definition: "to do or think about things in the wrong order" },
+    { term: "raise the bar", definition: "to set the standards or expectations higher, usually by achieving or creating something better than what had previously existed" },
+    { term: "read between the lines", definition: "to understand something that isn't communicated directly" },
+    { term: "red tape", definition: "excessive rules, procedures, and regulations that make it difficult to accomplish something; government requirements that create difficult, time-consuming barriers" },
+    { term: "rock the boat", definition: "to cause problems or disrupt a peaceful situation" },
+    { term: "round-the-clock", definition: "24 hours a day" },
+    { term: "run/go around in circles", definition: "to do the same thing over and over again without getting any results" },
+    { term: "safe bet", definition: "something that will probably happen" },
+    { term: "same boat", definition: "to be in the same situation" },
+    { term: "second nature", definition: "something done so well that it seems like they were born knowing how to do it" },
+    { term: "see eye to eye", definition: "to agree with someone or have the same opinion as them" },
+    { term: "see something through", definition: "to do something until it is finished" },
+    { term: "sever ties", definition: "to end a relationship" },
+    { term: "shoot something down", definition: "to reject something, such as a proposal or idea" },
+    { term: "sky's the limit", definition: "to have no limit to what can be achieved" },
+    { term: "small talk", definition: "a conversation about unimportant topics that do not offend people (the weather, for example)" },
+    { term: "smooth/clear sailing", definition: "a situation where success is achieved without difficulties" },
+    { term: "snail mail", definition: "traditional mail that goes through the post office" },
+    { term: "stand one's ground", definition: "to not change one's opinion or position" },
+    { term: "start off on the right foot", definition: "to start something in a positive way" },
+    { term: "start off on the wrong foot", definition: "to start something in a negative way" },
+    { term: "state-of-the-art", definition: "modern and technologically advanced" },
+    { term: "take something lying down", definition: "to accept something unpleasant without fighting back" },
+    { term: "take the bull by the horns", definition: "to directly confront a difficult situation" },
+    { term: "talk someone into something", definition: "to convince someone to do something" },
+    { term: "talk someone out of something", definition: "to convince someone not to do something" },
+    { term: "the elephant in the room", definition: "an obvious problem or controversial issue that no one wants to talk about" },
+    { term: "think big", definition: "to have ambitious goals and big plans for the future" },
+    { term: "think outside the box", definition: "to think of creative, unconventional solutions instead of common ones" },
+    { term: "throw in the towel", definition: "to quit" },
+    { term: "time's up", definition: "the time for something or someone has ended" },
+    { term: "touch base", definition: "to make contact with someone" },
+    { term: "twist someone's arm", definition: "to persuade or convince someone to do something that he or she does not want to do" },
+    { term: "under the table", definition: "something that is done secretly (and usually illegally) in the business world" },
+    { term: "up in the air", definition: "something that is undecided" },
+    { term: "uphill battle", definition: "something that is difficult to achieve because of obstacles and difficulties" },
+    { term: "upper hand", definition: "to have an advantage over someone else" },
+    { term: "win-win situation", definition: "a situation where everyone involved gains something" },
+    { term: "word of mouth", definition: "something people hear about through informal conversation with friends, family members, acquaintances, etc." },
+    { term: "writing on the wall", definition: "the evidence and clues that something (usually negative) is going to happen" },
+    { term: "yes man", definition: "someone who always agrees with his or her superiors" }
+  ],
+
+  "Leadership Styles": [
+    { term: "to coerce", definition: "to persuade (an unwilling person) to do something by using force or threats (nutit, přinutit)" },
+    { term: "a subordinate", definition: "an employee who is below another employee in the organisation's hierarchy (podřízený/á)" },
+    { term: "to need constant supervision", definition: "to need continuous monitoring (potřebovat nepřetržitý dozor/sledování/kontrolu)" },
+    { term: "authoritarian", definition: "requiring strict obedience to an authority (autoritářský)" },
+    { term: "clear rules and procedures on behaviour", definition: "written policies and procedures that tell the organization's members how to behave and make decisions in their jobs" },
+    { term: "a disciplinary measure", definition: "a way of dealing with a worker who causes problems or does not obey company rules (disciplinární opatření)" },
+    { term: "to set/implement disciplinary measures", definition: "to introduce disciplinary measures (stanovit/zavést disciplinární opatření)" },
+    { term: "to impose something on someone", definition: "to force someone to accept something (e.g. a rule, tax, punishment, etc.) (vnutit/uvalit něco na někoho)" },
+    { term: "decisions are imposed from above", definition: "decisions are made by a higher authority and expected to be accepted (rozhodnutí přicházejí/jsou dána shora)" },
+    { term: "to consult", definition: "to seek information or advice (konzultovat)" },
+    { term: "a consultation", definition: "a conference between two or more people to consider a particular question (konzultace)" },
+    { term: "Theory X", definition: "the theory that assumes that employees dislike work, are lazy, dislike responsibility, and must be coerced to perform" },
+    { term: "Theory Y", definition: "the theory that assumes employees may be ambitious, self-motivated, anxious to accept greater responsibility and exercise self-control, self-direction, autonomy, and empowerment" },
+    { term: "to have an impact on something/someone", definition: "to have a strong influence on (mít silný vliv na někoho/něco)" },
+    { term: "to encourage someone to do sth", definition: "to inspire someone with confidence (povzbuzovat někoho)" },
+    { term: "an initiative", definition: "a new plan for dealing with a particular problem or for achieving a particular purpose (iniciativa)" },
+    { term: "to use/take your own initiative", definition: "to decide in an independent way what to do and when to do something without having to be told (být iniciativní/chopit se vlastní iniciativy)" },
+    { term: "to take part in a decision making process", definition: "to participate in the process of making a decision (účastnit se rozhodování/rozhodovacího procesu)" },
+    { term: "to value", definition: "to consider something/someone important and to appreciate it/someone (cenit si něčeho/někoho)" },
+    { term: "to feel valued", definition: "to feel that people appreciate things that you do (cítit, že si mě někdo váží)" },
+    { term: "to empower someone", definition: "to give power, right, freedom or authority to; to enable; to permit someone to do something (zplnomocnit)" },
+    { term: "to give someone empowerment", definition: "giving employees the authority, right, freedom, e.g. to correct a problem without first checking with management (dát někomu právo/moc)" },
+    { term: "to make an effort to do something", definition: "to try hard to do something by putting energy and time into it (vynaložit úsilí)" },
+    { term: "to result in a higher level of job satisfaction", definition: "to lead to a higher level of job satisfaction (vést k vyšší spokojenosti s prací)" },
+    { term: "a micromanager", definition: "a person, a manager, who tries to control every part of a situation, including small details (mikromanažer/ka)" },
+    { term: "to micromanage", definition: "to manage with great or excessive control or attention to details (řídit s nadměrným důrazem na kontrolu a detaily)" }
+  ],
+
+  "Business Meetings – Vocabulary": [
+    { term: "absent (from)", definition: "not present (adj.) (nepřítomen/mna)" },
+    { term: "to accomplish", definition: "to succeed in doing something (zvládnout, dosáhnout něčeho)" },
+    { term: "to address (a matter)", definition: "to deal with; speak on (oslovit, mluvit o)" },
+    { term: "to adjourn", definition: "to stop a meeting for a period of time (odložit, odročit, přerušit)" },
+    { term: "an agenda", definition: "list of objectives to cover in a meeting (program schůze)" },
+    { term: "AGM (meetings)", definition: "Annual (yearly) General Meeting (výroční schůze, valná hromada)" },
+    { term: "to allocate", definition: "to assign roles/tasks to certain people (přidělit, přiřadit, alokovat)" },
+    { term: "AOB", definition: "any other business (unspecified items on a meeting agenda) — jiné, ostatní položky na programu schůze" },
+    { term: "apologies", definition: "the item on agenda announcing people who are absent; apologies for absence (omluva/y)" },
+    { term: "an attendee", definition: "a person participating in a meeting (účastník schůze)" },
+    { term: "a ballot", definition: "a type of vote, usually in writing and usually secret (hlas, hlasovací lístek)" },
+    { term: "a boardroom", definition: "a large meeting room, often has one long table and many chairs (zasedací místnost)" },
+    { term: "to brainstorm", definition: "thinking to gather ideas; spontánně diskutovat o náhlých nápadech" },
+    { term: "a casting vote", definition: "a deciding vote (usually by the chairman) when the votes are otherwise equal (rozhodující hlas)" },
+    { term: "a chairperson / chair", definition: "the person who leads or presides at a meeting (předseda)" },
+    { term: "a clarification / verification", definition: "explanation/proof that something is true/understood (objasnění, důkaz)" },
+    { term: "closing remarks", definition: "last thoughts spoken in a meeting (thank-yous, reminders etc.) — závěrečné myšlenky" },
+    { term: "to collaborate", definition: "to work together as a pair/group (spolupracovat)" },
+    { term: "to commence", definition: "to begin (zahájit)" },
+    { term: "a comment / to comment", definition: "statement of opinion / to express one's opinions or thoughts (komentář / komentovat)" },
+    { term: "to confer", definition: "to discuss an issue with others (poradit se, projednat)" },
+    { term: "a conference call", definition: "telephone meeting between three or more people in different locations (konferenční hovor)" },
+    { term: "confidential", definition: "private; not to be shared (důvěrný)" },
+    { term: "a consensus", definition: "general agreement (souhlas, shoda)" },
+    { term: "to convene", definition: "to have a meeting / to meet (sejít se)" },
+    { term: "crisis management", definition: "the actions taken to deal with an emergency or a difficult situation in an organised way (krizový management)" },
+    { term: "a deadline", definition: "the due date for completion (uzávěrka, lhůta)" },
+    { term: "to designate", definition: "to assign (jmenovat, určit)" },
+    { term: "a facilitator", definition: "a person or thing that makes an action or process easy or easier (facilitátor, moderátor schůze)" },
+    { term: "a formality", definition: "a procedure (often unnecessary) that has to be followed due to a rule (formalita)" },
+    { term: "a guest speaker", definition: "a person who joins the group in order to share information or deliver a speech (hostující řečník)" },
+    { term: "to implement", definition: "to make something happen; follow through (implementovat, zavést)" },
+    { term: "mandatory", definition: "required (povinný)" },
+    { term: "minutes (to take the minutes)", definition: "a written record of everything said at a meeting (zápis ze schůze)" },
+    { term: "a minute taker / notetaker / recorder", definition: "a person responsible for recording relevant notes during meetings (zapisovatel)" },
+    { term: "a motion", definition: "a suggestion put to a vote (návrh)" },
+    { term: "objectives", definition: "goals to accomplish (cíle)" },
+    { term: "opening remarks", definition: "chairperson or leader's first words at a meeting (i.e. welcome, introductions) — úvodní poznámky" },
+    { term: "a participant", definition: "a person who attends and joins in on an event (účastník)" },
+    { term: "a proxy vote", definition: "a vote cast by one person for or in place of another (zplnomocněný hlas)" },
+    { term: "punctual", definition: "on time (not late) — přesný, dochvilný" },
+    { term: "to recommend", definition: "suggest (doporučit)" },
+    { term: "a show of hands", definition: "raised hands to express an opinion in a vote (hlasování zvednutím rukou)" },
+    { term: "a strategy", definition: "plan to make something work (strategie)" },
+    { term: "strategic planning", definition: "a process in which a company's executives decide what they want to achieve and the best actions and use of resources for doing this (strategické plánování)" },
+    { term: "unanimous", definition: "in complete agreement; united in opinion (jednomyslný)" },
+    { term: "to vote", definition: "to express (the expression of) an opinion in a group by voice or hand etc. (hlasovat o něčem)" },
+    { term: "to wrap up", definition: "to finish (dokončit)" }
+  ],
+
+  "Business Meetings – Collocations": [
+    { term: "address issues", definition: "to deal with / discuss all the issues outlined in the agenda (mluvit o problémech, bodech)" },
+    { term: "approve the action points (AP)", definition: "to formally accept the action points at the end of the meeting (schválit akční plán s body)" },
+    { term: "appoint people responsible", definition: "to assign responsibility for individual tasks to specific people (určit zodpovědné osoby)" },
+    { term: "assess performance", definition: "to evaluate how well employees are doing their jobs (ohodnotit výkon)" },
+    { term: "assigns tasks", definition: "a manager assigns tasks to be completed by their employees (zadat úkoly)" },
+    { term: "bringing up the issue", definition: "raising a topic / matter for discussion (nadnést/nadhodit problém)" },
+    { term: "called a meeting", definition: "organised/scheduled a meeting (svolat schůzi)" },
+    { term: "come forward", definition: "to volunteer for something (dobrovolně se přihlásit/vystoupit)" },
+    { term: "conducting a policy/procedure review", definition: "formally examining and evaluating existing rules or procedures (provést revizi postupu/firemní politiky)" },
+    { term: "cover ... points", definition: "to include/discuss certain topics or points (projednat/probrat témata/body/materiál)" },
+    { term: "draw up an agenda", definition: "to prepare the list of topics to be discussed at a meeting (sestavit program schůze)" },
+    { term: "exceed the time limit", definition: "to go beyond the allocated time for the meeting (překročit časový limit)" },
+    { term: "give presentations", definition: "to formally present information to an audience (prezentovat)" },
+    { term: "have the floor", definition: "to have the right to speak during a meeting (mít slovo)" },
+    { term: "hold discussions", definition: "to have structured conversations about a topic (diskutovat o něčem, prodiskutovat něco)" },
+    { term: "keep the minutes", definition: "to write down what is said and decided at a meeting (udělat zápis ze schůze)" },
+    { term: "kick off the meeting", definition: "to start/begin the meeting (začít schůzi)" },
+    { term: "maintain focus", definition: "to keep everyone's attention on the relevant topic (udržet pozornost / focus)" },
+    { term: "meet deadlines", definition: "to complete tasks within the required time (splnit uzávěrku)" },
+    { term: "perform tasks", definition: "to carry out duties related to office administration (vykonat úkoly/provádět úkony)" },
+    { term: "give/provide a status update on", definition: "to inform the group about the current progress of something (poskytnout aktuální informace o stavu)" },
+    { term: "the reason for holding a meeting arises", definition: "a situation or need occurs which requires calling a meeting (nastane/objeví se důvod pro svolání schůze)" },
+    { term: "to send out an agenda", definition: "to distribute the meeting agenda to all participants before the meeting (rozeslat program schůze)" },
+    { term: "send out meeting minutes", definition: "to distribute the written record of the meeting to all attendees (zaslat zápis ze schůze)" },
+    { term: "send a reminder", definition: "to notify participants about an upcoming meeting (zaslat upozornění)" },
+    { term: "set deadlines", definition: "to establish specific due dates for tasks (určit/stanovit uzávěrku)" },
+    { term: "set goals", definition: "to establish specific targets or objectives for employees (nastavit cíle)" },
+    { term: "set meeting objectives", definition: "to determine the purpose and goals of the meeting in advance (stanovit záměr schůze)" },
+    { term: "veered off track", definition: "to side-track; to go off-topic during a meeting (odklonit se od tématu)" },
+    { term: "solicit feedback", definition: "to actively ask for opinions or comments from others (požádat o zpětnou vazbu)" },
+    { term: "take a vote", definition: "to formally ask all participants to indicate their preference (hlasovat)" }
+  ],
+
+  "Business Meetings – Functional Language": [
+    { term: "Today we need to follow through on one action item that ...", definition: "Stating the meeting objective" },
+    { term: "The main focus/aim of this meeting is to ...", definition: "Stating the meeting objective" },
+    { term: "In terms of sequence, can I ask (name) to go first, followed by (name)?", definition: "Introducing discussion" },
+    { term: "Could you give us a little more background about / go into more detail about ...?", definition: "Asking questions to provide more detail" },
+    { term: "Would anyone like to add to that suggestion?", definition: "Making people engage" },
+    { term: "First, we'll gather all the suggestions, and then we can talk about them in more depth.", definition: "Reminding people of the process" },
+    { term: "I think both your perspectives are valid because ...", definition: "Managing different opinions positively" },
+    { term: "Let's not dismiss (+ noun or -ing) too quickly.", definition: "Managing different opinions positively" },
+    { term: "Why don't we talk it through a little more?", definition: "Managing different opinions positively" },
+    { term: "I'll keep you in the loop and let you know ...", definition: "Talking about updates" },
+    { term: "At the next meeting, we'll feedback on the action points decided today.", definition: "Talking about updates" },
+    { term: "From a (director-level) perspective, ...", definition: "Giving an opinion" },
+    { term: "I tend to think that ...", definition: "Giving an opinion" },
+    { term: "I fully support that stance.", definition: "Agreeing" },
+    { term: "That's not really relevant at this stage ...", definition: "Handling interruptions" },
+    { term: "Sorry, this is outside the scope of this meeting.", definition: "Handling interruptions" },
+    { term: "There are several ways we could deal with this.", definition: "Presenting options" },
+    { term: "Let's look at the pros and cons.", definition: "Balancing an argument" },
+    { term: "Can I suggest another way of moving forward?", definition: "Making a suggestion" },
+    { term: "What about the consequences?", definition: "Problem-solving / Reacting" },
+    { term: "Let's think carefully about the implications of that.", definition: "Problem-solving / Reacting" }
+  ],
+
+  "Formal Emails – Functional Language": [
+    { term: "I am writing in connection with ...", definition: "Reason for writing — use 'connection' to introduce the topic" },
+    { term: "I am writing with regards to ...", definition: "Reason for writing — use 'regards' to refer to a proposal or previous communication" },
+    { term: "I am writing in order to bring to your attention ...", definition: "Reason for writing — use 'order to' to state your purpose" },
+    { term: "We are of the opinion that ...", definition: "Expressing one's view — use 'of the opinion'" },
+    { term: "We strongly feel that ...", definition: "Expressing one's view — use 'strongly feel'" },
+    { term: "It is our belief that ...", definition: "Expressing one's view — use 'our belief'" },
+    { term: "If you have any further questions, please do not hesitate to contact us ...", definition: "Making suggestions — use 'further questions, hesitate to contact us'" },
+    { term: "If you require any other information, please contact us via email at ... or my cell phone at ...", definition: "Making suggestions — use 'require, via, at'" },
+    { term: "We are open to meeting with you in person to discuss further details to execute our plan.", definition: "Making suggestions — use 'open to meeting, details'" },
+    { term: "We are available to meet face to face to discuss our proposal further.", definition: "Making suggestions — use 'available, face to face'" },
+    { term: "We look forward to hearing from you.", definition: "Closing remarks — use 'look forward to hearing'" },
+    { term: "We look forward to your response.", definition: "Closing remarks — use 'look forward to your response'" },
+    { term: "Thank you in advance for your reply.", definition: "Closing remarks — use 'in advance'" },
+    { term: "We recommend that the University take action on ...", definition: "Making suggestions — use 'recommend'" },
+    { term: "We suggest that the University take action on ...", definition: "Making suggestions — use 'suggest'" },
+    { term: "We suggest/recommend + ING (e.g. taking action)", definition: "Making suggestions — suggest/recommend followed by a gerund" }
+  ],
+
+  "Teamwork": [
+    { term: "to mitigate", definition: "to make something less severe, intense, or harmful; to alleviate or lessen the impact of something negative (zmírnit, snižovat)" },
+    { term: "bottom line", definition: "the net profit or loss of a business after all expenses, costs, taxes, and other financial factors have been taken into account (čistý zisk)" }
+  ],
+
+  "Staff Motivation & Generations": [
+    { term: "annual bonus/es", definition: "extra money for good work — added to salary once a year (roční bonus)" },
+    { term: "to motivate staff", definition: "encourage employees to want to work harder (motivovat zaměstnance)" },
+    { term: "an achievement", definition: "something you accomplished, something done well by your own effort or skill (úspěch, dosáhnutí)" },
+    { term: "to boost staff morale", definition: "make employees feel better about themselves and their work (zvýšit morálku zaměstnanců)" },
+    { term: "a recognition", definition: "praise and reward for something you have done (uznání)" },
+    { term: "to improve performance", definition: "make people work more efficiently (zlepšit výkon)" },
+    { term: "an incentive", definition: "something that encourages a person to do something, such as a reward (pobídka, stimul, motivační opatření)" },
+    { term: "to incentivize someone to do something", definition: "to motivate someone to do something, e.g. an employee by offering something (motivovat, pobízet, stimulovat zaměstnance)" },
+    { term: "incentive schemes", definition: "programmes that provide extra rewards for good work (motivační programy)" },
+    { term: "to benefit someone", definition: "be useful to someone (přinášet prospěch někomu)" },
+    { term: "non-cash rewards", definition: "bonuses that do not involve money (nepeněžní odměny)" },
+    { term: "to foster", definition: "to stimulate, encourage, promote (rozvíjet, podporovat)" },
+    { term: "foster company loyalty", definition: "to encourage people to feel faithful in their support of something such as an organization (podporovat věrnost firmě)" },
+    { term: "an accomplishment", definition: "something that has been achieved successfully (úspěch, dosažení)" },
+    { term: "commitment", definition: "identifying with an organization and its goals, while wishing to maintain membership in the organization (oddanost)" },
+    { term: "to be committed", definition: "to be devoted to (být oddaný)" },
+    { term: "to be loyal to", definition: "to be faithful to (být věrný)" },
+    { term: "loyalty", definition: "faithfulness (věrnost)" },
+    { term: "personal development", definition: "participation in activities outside of work that foster growth and learning (osobní rozvoj)" },
+    { term: "a subsidy", definition: "a sum of money granted by the government or a public body to assist an industry or business so that the price of a commodity or service may remain low or competitive (dotace)" },
+    { term: "to subsidize", definition: "to support financially; provide a grant or contribution (dotovat)" },
+    { term: "a meal/luncheon voucher (meal ticket)", definition: "a piece of paper/ticket for a meal given to employees as an employee benefit, allowing them to eat at outside restaurants (stravenky)" },
+    { term: "private medical insurance (PMI)", definition: "medical insurance that you pay to use, rather than using the public health system (soukromé zdravotní pojištění)" },
+    { term: "transit pass", definition: "a ticket or card that allows someone to use public transportation, such as buses or trains, for a certain period or number of rides (průkaz pro městskou přepravu)" },
+    { term: "profit-sharing scheme", definition: "a system where employees receive a portion of the company's earnings as a bonus or additional compensation (sdílení zisku)" },
+    { term: "subsidised goods/services", definition: "a portion of the cost covered or reduced, often by financial support from an organization or government (dotovaný)" },
+    { term: "non-contributory pension plan", definition: "an arrangement where employees get their retirement benefits entirely covered by the employer, and they don't have to contribute any money (nepříspěvkový penzijní plán)" },
+    { term: "on-site childcare", definition: "the availability of childcare services provided at the same location as a workplace (dětské jesle na pracovišti)" },
+    { term: "fulfilment", definition: "satisfaction, contentment, or emotional well-being" },
+    { term: "autonomy", definition: "capacity or freedom of individuals or entities to make independent decisions" },
+    { term: "appreciation", definition: "acknowledging and valuing qualities, efforts, or experiences that may not have a direct monetary value but contribute to a sense of worth or satisfaction (ocenění)" }
+  ],
+
+  "Presentations – Functional Language": [
+    { term: "I'm delighted so many of you could make it today.", definition: "Welcoming the audience" },
+    { term: "I'd like to update you on ...", definition: "Explaining the purpose of the presentation" },
+    { term: "Today's topic is of particular interest to those of you/those of us who ...", definition: "Saying why the topic is relevant" },
+    { term: "In my presentation, I would like to report on ...", definition: "Explaining the purpose of the presentation" },
+    { term: "I've divided my talk into ... parts/sections.", definition: "Going over the structure" },
+    { term: "The next issue/topic/area I'd like to focus on ...", definition: "Starting a new section" },
+    { term: "I'd like to expand/elaborate on ...", definition: "Starting a new section" },
+    { term: "Regarding the second point, I would like to say ...", definition: "Starting a new section" },
+    { term: "Having looked at ... let's now think about ...", definition: "Starting a new section" },
+    { term: "I am now approaching the end of my presentation.", definition: "Signalling the end" },
+    { term: "That covers just about everything I wanted to say for now.", definition: "Signalling the end" },
+    { term: "So, to remind you of what I've covered in this talk, ...", definition: "Summarising" },
+    { term: "Finally, let me remind you of some of the issues we've covered ...", definition: "Summarising" },
+    { term: "Unfortunately, I seem to have run out of time, so I'll conclude briefly by saying that ...", definition: "Concluding" },
+    { term: "And now, I'd be happy to answer any questions/queries you might have.", definition: "Inviting questions" },
+    { term: "If you would like me to elaborate on any point, please ask.", definition: "Inviting questions" },
+    { term: "I would like to draw your attention to this point ...", definition: "Signalling to the audience to pay extra attention / analysing" },
+    { term: "It should be emphasised ...", definition: "Signalling to the audience to pay extra attention / analysing" },
+    { term: "Let's consider this in more detail ...", definition: "Signalling to the audience to pay extra attention / analysing" },
+    { term: "The significance of this is ...", definition: "Paraphrasing and clarifying" },
+    { term: "I'd like to highlight two things on this slide/chart/diagram.", definition: "Referring to visuals" }
+  ],
+
+  "Presentations – Vocabulary": [
+    { term: "animations", definition: "a feature in PowerPoint to make various text parts 'animated', such as flying in, etc. (animace)" },
+    { term: "to anticipate", definition: "to imagine or expect that something will happen (předpokládat, předpovídat, očekávat)" },
+    { term: "anxiety", definition: "a feeling of worry, nervousness, unease (úzkost, stres)" },
+    { term: "an auditorium", definition: "a large hall for public gatherings, speeches, theatre performances, etc. (slavnostní síň, hala, posluchárna)" },
+    { term: "a cue card", definition: "a card carrying some text as an aid to a presenter (kartičky s textem/údaji, které používá prezentující)" },
+    { term: "engaging", definition: "interesting, capturing and holding someone's interest or attention, creating a positive and interactive experience (zajímavý, podmanivý)" },
+    { term: "feedback forms", definition: "charts used to evaluate one's performance with the goal of future improvement (formuláře zpětné vazby)" },
+    { term: "a flipchart", definition: "a large pad of paper bound so that each page can be turned over at the top to reveal the next, used on a stand at presentations (flipchart, tabule)" },
+    { term: "a gesture", definition: "movement of the hands, arms, head, etc., to express an idea or feeling (gesto)" },
+    { term: "font", definition: "text characters in specific styles and sizes (písmo)" },
+    { term: "a handout", definition: "material passed out to the audience during a presentation, class, etc. (podklady rozdávané publiku)" },
+    { term: "a laser pointer", definition: "a laser device used to point to specific information on slides in a PPT presentation (laserové ukazovátko, prezentér)" },
+    { term: "mannerism", definition: "a habitual way of behaving or speaking; a kind of behaviour, gesture, etc. that a presenter does when presenting, which may distract the audience (manýra)" },
+    { term: "a mic (= microphone)", definition: "a device used to amplify one's voice (mikrofon)" },
+    { term: "memorable", definition: "worth remembering or easy to remember (nezapomenutelný, lehce zapamatovatelný)" },
+    { term: "to network", definition: "to meet people who might be useful to know, especially in your job (navazovat pracovní známosti, vytvářet nové kontakty)" },
+    { term: "overcrowded (e.g. slides)", definition: "containing too much, unnecessary information (přeplněné textem)" },
+    { term: "a presenter", definition: "a person who gives a presentation (prezentující)" },
+    { term: "posture", definition: "a position in which someone holds their body when standing or sitting (držení těla)" },
+    { term: "Q&A", definition: "questions and answers (otázky a odpovědi)" },
+    { term: "rapport", definition: "a presenter's relationship with audience (vztah, např. vedoucího k zaměstnancům, učitele ke studentům)" },
+    { term: "to rehearse", definition: "to practice saying your speech ahead of time (nacvičit, procvičovat)" },
+    { term: "a slide", definition: "a single page of a presentation (snímek)" },
+    { term: "electrify the audience", definition: "provoking attention-getters that excite and captivate the audience (uchvátit, vzrušit publikum)" },
+    { term: "engage the audience", definition: "to involve and actively connect with the audience (zapojit publikum)" },
+    { term: "generate leads", definition: "to create potential contacts or business opportunities for the future (vytvářet/plodit možné kontakty)" },
+    { term: "overwhelm your audience", definition: "to give the audience too much information (zahrnout publikum přílišným množstvím informací)" },
+    { term: "puts your audience to sleep", definition: "monotonous talk that causes the audience to lose interest (uspat publikum)" },
+    { term: "wowing his listeners", definition: "to impress and delight the audience (nadchnout, okouzlit posluchače)" },
+    { term: "got carried away", definition: "to lose oneself in the presentation; to become too enthusiastic or emotional (nechat se unést)" },
+    { term: "connect with", definition: "to establish a good relationship with a wide variety of people (navázat dobrý vztah s publikem)" },
+    { term: "illegible", definition: "negative prefix (il-); cannot be read (nečitelný) — e.g. illegible font" },
+    { term: "unreadable", definition: "negative prefix (un-); cannot be read (nečitelný) — e.g. unreadable text" },
+    { term: "incomprehensible", definition: "negative prefix (in-); impossible to understand (nesrozumitelný) — e.g. incomprehensible video" },
+    { term: "improper", definition: "negative prefix (im-); not suitable or correct (nevhodný, nesprávný) — e.g. improper choice of words" },
+    { term: "irrelevant", definition: "negative prefix (ir-); not related to the subject (irelevantní) — e.g. irrelevant fact" },
+    { term: "unprofessional", definition: "negative prefix (un-); not behaving according to professional standards (neprofesionální) — e.g. unprofessional attitude" },
+    { term: "inconsistent", definition: "negative prefix (in-); not staying the same throughout (nekonzistentní) — e.g. inconsistent font size" },
+    { term: "illogical", definition: "negative prefix (il-); not sensible or reasonable (nelogický) — e.g. illogical statement" },
+    { term: "unprepared", definition: "negative prefix (un-); not ready (nepřipravený) — e.g. unprepared presentation" },
+    { term: "inappropriate", definition: "negative prefix (in-); not suitable for the situation (nevhodný, nemístný) — e.g. inappropriate reaction" },
+    { term: "unnecessary", definition: "negative prefix (un-); more than is needed (zbytečný) — e.g. unnecessary stress" },
+    { term: "insufficient", definition: "negative prefix (in-); not enough (nedostatečný) — e.g. insufficient number of handouts" }
+  ],
+
+  "Oxford Debates": [
+    { term: "a proposition", definition: "the team or side that supports and argues in favour of the motion or resolution being debated; they present arguments, evidence, and reasoning to convince the audience or judges that the motion should be accepted" },
+    { term: "an opposition", definition: "the side or team that argues against the presented proposition; they provide counterarguments and challenge the validity of the proposition" },
+    { term: "to refute", definition: "to prove wrong by argument or evidence, or to deny the truth or accuracy of something (vyvrátit)" },
+    { term: "a rebuttal", definition: "a counterargument in a debate aimed at refuting opposing points; refutation (protiargument, odpověď)" },
+    { term: "cogent", definition: "clear, logical, and convincing in the way it is expressed (přesvědčivý, výstižný)" },
+    { term: "an interlocutor", definition: "a person taking part in a conversation with you or who is representing someone else (mluvčí)" },
+    { term: "a trait", definition: "a characteristic or quality that makes someone or something different from others (rys)" },
+    { term: "to be adept at", definition: "to be good or skilled at doing something (být zručný)" },
+    { term: "happenstance", definition: "something that happens by chance or luck, without being planned (náhoda)" },
+    { term: "to cede the floor", definition: "to let someone else take a turn to speak (přenechat slovo)" },
+    { term: "to steer", definition: "to guide or direct something or someone towards a particular direction (řídit, navádět)" },
+    { term: "efficacy", definition: "the ability of something to work or be effective (účinnost)" },
+    { term: "savoir-faire", definition: "the ability to behave in a confident and polite way in social situations (dovednost v chování)" },
+    { term: "gravitas", definition: "a serious and important quality that someone or something has (vážnost)" },
+    { term: "to concede", definition: "to admit that something is true, even if you don't want to (přiznat se)" },
+    { term: "to pertain to", definition: "to be related to or connected with something (vztahovat se k)" },
+    { term: "to be on the fence about something", definition: "to be undecided or unsure about something (být na pochybách)" },
+    { term: "to reiterate", definition: "to say something again, usually to emphasize it (znovu zdůraznit)" },
+    { term: "higher-order thinking", definition: "the ability to think deeply and understand complex ideas (hlubší myšlení, kritické myšlení)" }
+  ],
+
+  "Oxford Debates – Functional Language": [
+    { term: "I tend towards the opinion that ...", definition: "Expressing your view" },
+    { term: "I can see a hole in that argument.", definition: "Expressing your view" },
+    { term: "My (initial) reply to that would be ...", definition: "Expressing your view" },
+    { term: "I hold the opposing view (that ...)", definition: "Expressing your view" },
+    { term: "That does (seem to) match the evidence, but ...", definition: "Expressing your view" },
+    { term: "To the best of my knowledge, ...", definition: "Expressing your view" },
+    { term: "I (still) uphold the position that ...", definition: "Stating your point/s" },
+    { term: "In light of what was said earlier, ...", definition: "Connecting ideas" },
+    { term: "As the other side/affirmative side failed to provide bullet-proof evidence for their claim, I cannot but repeat that ...", definition: "Summarizing" },
+    { term: "In a nutshell, what I am trying to say is ...", definition: "Summarizing" }
+  ],
+
+  "Report Writing 1 – Nominalisation": [
+    { term: "to expand → noun", definition: "an expansion — e.g. The company plans an expansion into international markets." },
+    { term: "to progress → noun", definition: "progress — e.g. She made steady progress through the ranks to upper management." },
+    { term: "to get better → noun", definition: "betterment — e.g. The company invested in employee training for the betterment of its workforce." },
+    { term: "to go up → noun", definition: "an upswing — e.g. Many analysts are predicting an upswing in the economy." },
+    { term: "to grow → noun", definition: "a growth — e.g. The company experienced significant growth in revenue last quarter." },
+    { term: "to improve → noun", definition: "an improvement — e.g. The new software update led to a significant improvement in efficiency." },
+    { term: "to increase → noun", definition: "an increase in something — e.g. There has been a significant increase in the number of students." },
+    { term: "to rise → noun", definition: "a rise (UK) / a raise (US) — e.g. There was a rise in sales after the marketing campaign." },
+    { term: "to raise → noun", definition: "a rise (UK) / a raise (US) — e.g. She received a raise after her performance review." },
+    { term: "to deteriorate → noun", definition: "a deterioration — e.g. They mentioned a deterioration in relations between the two countries." },
+    { term: "to get worse → noun", definition: "a worsening — e.g. The worsening of market conditions led to budget cuts." },
+    { term: "to go down → noun", definition: "a downswing — e.g. Many analysts are predicting a downswing in the economy." },
+    { term: "to reduce → noun", definition: "a reduction — e.g. The company announced a reduction in operating costs." },
+    { term: "adjective + noun: 'Sales grew slowly.' → 'There was a ___'", definition: "slow growth — verb+adverb becomes adjective+noun" },
+    { term: "adjective + noun: 'Costs rose significantly.' → 'There was a ___'", definition: "significant rise" },
+    { term: "adjective + noun: 'Profits deteriorated rapidly.' → 'We saw a ___'", definition: "rapid deterioration" },
+    { term: "adjective + noun: 'Market share improved slightly.' → 'We had a ___'", definition: "slight improvement" },
+    { term: "adjective + noun: 'Sales forecasts varied considerably.' → 'There was a ___'", definition: "considerable variation" }
+  ],
+
+  "Report Writing 2 – Rise / Raise / Arise": [
+    { term: "rise or raise? — 'Inflation has ___ by 2.1 per cent.'", definition: "risen (intransitive — no object)" },
+    { term: "rise or raise? — '___ your hand if you have a question.'", definition: "Raise (transitive — needs an object)" },
+    { term: "rise or raise? — '___ the awareness/taxes.'", definition: "raise (transitive — needs an object)" },
+    { term: "rise or raise? — 'The sun ___ at 5.30 this morning.'", definition: "rose (past simple of rise)" },
+    { term: "rise/raise/arise: 'I like to ___ at 6 am.'", definition: "rise (to get up)" },
+    { term: "rise/raise/arise: 'If it doesn't stop raining, the river will ___.'", definition: "rise (to go higher)" },
+    { term: "rise/raise/arise: 'She ___ her children on her own.'", definition: "raised (to bring up — transitive)" },
+    { term: "rise/raise/arise: 'Hot air ___.'", definition: "rises (moves upward)" },
+    { term: "rise/raise/arise: 'The problem ___ from a lack of quality control.'", definition: "arose (came about/originated)" },
+    { term: "rise/raise/arise: 'John ___ from his chair when Mary walked in.'", definition: "rose (stood up)" },
+    { term: "rise/raise/arise: 'The Central Bank will probably ___ interest rates by 0.5%.'", definition: "raise (increase — transitive)" },
+    { term: "rise/raise/arise: 'Jane has ___ in her company very quickly.'", definition: "risen (been promoted)" },
+    { term: "rise/raise/arise: 'Prices are ___ all the time.'", definition: "rising (present participle)" },
+    { term: "rise/raise/arise: 'The helicopter ___ into the air, ___ the survivors out of the water.'", definition: "rose, raising" },
+    { term: "rise/raise/arise: 'We didn't expect those difficulties to ___ with the new product.'", definition: "arise (to come about/occur)" },
+    { term: "rise/raise/arise: 'This was a company that had ___ from the dead.'", definition: "risen" },
+    { term: "rise/raise/arise: 'Inflation is ___ at/by 2.1 per cent a month.'", definition: "rising" },
+    { term: "rise/raise/arise: 'Our favourite restaurant has ___ its prices again.'", definition: "raised" },
+    { term: "rise/raise/arise: 'Rents have ___ sharply in this part of town.'", definition: "risen" },
+    { term: "rise/raise/arise: 'An opportunity ___ and he decided to take the job in Brussels.'", definition: "arose" },
+    { term: "rise/raise/arise: '___ your hand if you know the answer.'", definition: "Raise" }
+  ],
+
+  "Report Writing 3 – Prepositions": [
+    { term: "preposition: 'rose ___ 40% ___ 80%'", definition: "from ... to — e.g. awareness rose from 40% to 80%" },
+    { term: "preposition: 'there was a rise ___ awareness ___ 40%'", definition: "in ... of — e.g. a rise in awareness of 40%" },
+    { term: "preposition: 'awareness rose ___ 40%'", definition: "by — shows the amount of change" },
+    { term: "preposition: 'a sharp increase ___ 20% ___ total sales'", definition: "of ... in — e.g. an increase of 20% in total sales" },
+    { term: "preposition: 'awareness stood ___ 80%'", definition: "at — shows the level reached" },
+    { term: "preposition: 'resulted ___ difficult market conditions'", definition: "from — e.g. resulted from difficult market conditions" },
+    { term: "preposition: 'a growth ___ 20% ___ internet use'", definition: "of ... in — e.g. a growth of 20% in internet use" },
+    { term: "preposition: 'decreased ___ 200'", definition: "by — shows the amount of decrease" },
+    { term: "preposition: 'increased ___ 200 000 pounds ___ 500 000 pounds'", definition: "from ... to — shows the range of change" },
+    { term: "preposition: 'national debt stands ___ $55 billion'", definition: "at — shows the current level" },
+    { term: "preposition: 'wages fluctuate ___ £150 and £200 a week'", definition: "between — shows the range" }
+  ]
+};
+
+/* ────────────────────────────────────────────────
+   STATE
+   ──────────────────────────────────────────────── */
+let queue = [];
+let current = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let answered = false;
+let shuffleEnabled = true;
+let selectedTopics = new Set();
+let quizMode = 'type'; // 'type' | 'test'
+let cardStates = []; // per-card: null | {result:'correct'|'wrong'|'skip', markedCorrect:bool, chosen:string}
+
+const TEST_ONLY_TOPICS = new Set([
+  "Business Meetings – Functional Language",
+  "Formal Emails – Functional Language",
+  "Presentations – Functional Language",
+  "Oxford Debates – Functional Language",
+  "Report Writing 1 – Nominalisation",
+  "Report Writing 2 – Rise / Raise / Arise",
+  "Report Writing 3 – Prepositions"
+]);
+
+/* ────────────────────────────────────────────────
+   INIT
+   ──────────────────────────────────────────────── */
+window.onload = () => {
+  buildTopicCards();
+  buildGlossary();
+  // init count UI to match default shuffle=true
+  document.getElementById('count-ordered').style.display = 'none';
+  document.getElementById('count-shuffled').style.display = 'flex';
+  document.getElementById('count-label-ordered').textContent = 'Total questions:';
+  // lock test-only topics since default mode is 'type'
+  document.querySelectorAll('.topic-card').forEach(card => {
+    if (TEST_ONLY_TOPICS.has(card.dataset.topic)) card.classList.add('locked');
+  });
+};
+
+function buildTopicCards() {
+  const grid = document.getElementById('topics-grid');
+  grid.innerHTML = '';
+  for (const [topic, cards] of Object.entries(DATA)) {
+    const testOnly = TEST_ONLY_TOPICS.has(topic);
+    const div = document.createElement('div');
+    div.className = 'topic-card' + (testOnly ? ' test-only-topic' : '');
+    div.dataset.topic = topic;
+    div.innerHTML = `
+      <div class="check-icon">✓</div>
+      <div class="topic-name">${topic}</div>
+      <div class="topic-count">${cards.length} terms${testOnly ? ' <span class="test-only-badge">test</span>' : ''}</div>
+    `;
+    div.onclick = () => toggleTopic(topic, div);
+    grid.appendChild(div);
+  }
+}
+
+function toggleTopic(topic, el) {
+  if (el.classList.contains('locked')) return;
+  if (selectedTopics.has(topic)) {
+    selectedTopics.delete(topic);
+    el.classList.remove('selected');
+  } else {
+    selectedTopics.add(topic);
+    el.classList.add('selected');
+  }
+  updateStartBtn();
+}
+
+function updateStartBtn() {
+  const btn = document.getElementById('start-btn');
+  const hint = document.getElementById('start-hint');
+  btn.disabled = selectedTopics.size === 0;
+  if (selectedTopics.size > 0) {
+    const total = [...selectedTopics].reduce((s,t) => s + DATA[t].length, 0);
+    const available = getAvailableCount(total);
+    hint.textContent = `Showing ${available} of ${total} cards`;
+  } else {
+    hint.textContent = 'Select at least one topic';
+  }
+}
+
+function getAvailableCount(total) {
+  if (shuffleEnabled) {
+    const n = parseInt(document.getElementById('count-total').value) || 20;
+    return Math.min(n, total);
+  } else {
+    const min = parseInt(document.getElementById('count-min').value) || 1;
+    const max = parseInt(document.getElementById('count-max').value) || 999;
+    const perTopic = [...selectedTopics].reduce((s,t) => {
+      const len = DATA[t].length;
+      return s + Math.min(max, Math.max(0, len - (min - 1)));
+    }, 0);
+    return Math.max(0, perTopic);
+  }
+}
+
+function toggleShuffle() {
+  shuffleEnabled = !shuffleEnabled;
+  const chip = document.getElementById('shuffle-chip');
+  chip.classList.toggle('active-chip', shuffleEnabled);
+  chip.textContent = shuffleEnabled ? '🔀 Shuffle' : '🔢 In Order';
+  document.getElementById('count-ordered').style.display = shuffleEnabled ? 'none' : 'flex';
+  document.getElementById('count-shuffled').style.display = shuffleEnabled ? 'flex' : 'none';
+  document.getElementById('count-label-ordered').textContent = shuffleEnabled ? 'Total questions:' : 'Questions per topic:';
+  updateStartBtn();
+}
+
+function setMode(mode) {
+  quizMode = mode;
+  document.getElementById('mode-type').classList.toggle('active', mode === 'type');
+  document.getElementById('mode-test').classList.toggle('active', mode === 'test');
+
+  // In type mode, deselect and lock test-only topics
+  document.querySelectorAll('.topic-card').forEach(card => {
+    const topic = card.dataset.topic;
+    if (TEST_ONLY_TOPICS.has(topic)) {
+      if (mode === 'type') {
+        card.classList.add('locked');
+        card.classList.remove('selected');
+        selectedTopics.delete(topic);
+      } else {
+        card.classList.remove('locked');
+      }
+    }
+  });
+  updateStartBtn();
+}
+
+/* ────────────────────────────────────────────────
+   QUIZ
+   ──────────────────────────────────────────────── */
+function startQuiz() {
+  queue = [];
+
+  if (shuffleEnabled) {
+    for (const topic of selectedTopics)
+      for (const card of DATA[topic]) queue.push({ ...card, topic });
+    shuffle(queue);
+    const n = parseInt(document.getElementById('count-total').value) || 20;
+    queue = queue.slice(0, n);
+  } else {
+    const min = parseInt(document.getElementById('count-min').value) || 1;
+    const max = parseInt(document.getElementById('count-max').value) || 999;
+    for (const topic of selectedTopics) {
+      const cards = DATA[topic].slice(min - 1, max);
+      for (const card of cards) queue.push({ ...card, topic });
+    }
+  }
+
+  if (queue.length === 0) return;
+  current = 0; correctCount = 0; wrongCount = 0;
+  cardStates = new Array(queue.length).fill(null);
+
+  document.getElementById('setup-panel').style.display = 'none';
+  document.getElementById('score-summary').classList.remove('visible');
+  document.getElementById('quiz-arena').classList.add('visible');
+  showCard();
+}
+
+function isTestOnly(topic) { return TEST_ONLY_TOPICS.has(topic); }
+
+function getDisplayQuestion(card) {
+  // test-only topics: show term as question; normal: show definition
+  return isTestOnly(card.topic) ? card.term : card.definition;
+}
+function getCorrectAnswer(card) {
+  return isTestOnly(card.topic) ? card.definition : card.term;
+}
+function getAskLabel(card) {
+  return isTestOnly(card.topic) ? '💡 What does it mean?' : '💡 What is the term?';
+}
+
+function showCard() {
+  if (current >= queue.length) { showSummary(); return; }
+  const card = queue[current];
+  const state = cardStates[current];
+  answered = !!state;
+
+  document.getElementById('q-topic-badge').textContent = card.topic;
+  document.getElementById('q-term').textContent = getDisplayQuestion(card);
+  document.getElementById('q-ask-label').textContent = getAskLabel(card);
+  document.getElementById('q-hint').textContent = '';
+  document.getElementById('feedback-box').className = 'feedback-box';
+  document.getElementById('q-card').className = 'q-card';
+
+  const isTest = quizMode === 'test';
+  document.getElementById('type-section').style.display = isTest ? 'none' : '';
+  document.getElementById('test-section').style.display = isTest ? '' : 'none';
+
+  if (isTest) {
+    showCardTest(card, state);
+  } else {
+    const input = document.getElementById('answer-input');
+    input.value = state ? (state.typedAnswer || '') : '';
+    input.disabled = !!state;
+    document.getElementById('btn-check').style.display = state ? 'none' : '';
+    document.getElementById('btn-skip').style.display = state ? 'none' : '';
+    document.getElementById('btn-next').style.display = state ? '' : 'none';
+    document.getElementById('btn-mark-correct').style.display =
+      (state && (state.result === 'wrong' || state.result === 'skip') && !state.markedCorrect) ? '' : 'none';
+
+    if (state) restoreTypeFeedback(card, state);
+    else document.getElementById('answer-input').focus();
+  }
+
+  updateProgress();
+  renderNavRow();
+}
+
+function restoreTypeFeedback(card, state) {
+  const qCard = document.getElementById('q-card');
+  const fb = document.getElementById('feedback-box');
+  const lbl = document.getElementById('feedback-label');
+  const body = document.getElementById('feedback-body');
+  const area = document.getElementById('correct-answer-area');
+  const correct = getCorrectAnswer(card);
+  const hintHtml = card.hint ? ` — <em style="color:var(--text-dim)">${card.hint}</em>` : '';
+
+  const effectiveResult = state.markedCorrect ? 'correct' : state.result;
+  if (effectiveResult === 'correct') {
+    qCard.classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    lbl.textContent = state.markedCorrect ? '✓ Marked as correct' : (state.result === 'close' ? '≈ Close enough' : '✓ Correct!');
+    body.textContent = state.result === 'close' ? 'Counted as correct. The correct answer:' : 'Great job!';
+    area.innerHTML = `<strong>${correct}</strong>${hintHtml}`;
+  } else if (effectiveResult === 'wrong') {
+    qCard.classList.add('wrong');
+    fb.className = 'feedback-box wrong-fb show';
+    lbl.textContent = '✗ Incorrect';
+    body.textContent = 'Correct answer:';
+    area.innerHTML = `<strong>${correct}</strong>${hintHtml}`;
+  } else {
+    qCard.classList.add('wrong');
+    fb.className = 'feedback-box wrong-fb show';
+    lbl.textContent = '— Skipped';
+    body.textContent = 'Correct answer:';
+    area.innerHTML = `<strong>${correct}</strong>${hintHtml}`;
+  }
+}
+
+function showCardTest(card, state) {
+  const optionsEl = document.getElementById('test-options');
+  const nextBtn = document.getElementById('btn-next-test');
+
+  const correct = getCorrectAnswer(card);
+
+  if (state) {
+    // Restore answered state
+    nextBtn.style.display = '';
+    const allAnswers = queue.map(c => getCorrectAnswer(c)).filter(a => a !== correct);
+    shuffle(allAnswers);
+    const distractors = [...new Set(allAnswers)].slice(0, 3);
+    const options = state.optionOrder || shuffle([correct, ...distractors]);
+
+    optionsEl.innerHTML = '';
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'test-option disabled';
+      if (opt === correct) btn.classList.add('correct-opt');
+      else if (opt === state.chosen && opt !== correct) btn.classList.add('wrong-opt');
+      btn.textContent = opt;
+      optionsEl.appendChild(btn);
+    });
+
+    const effectiveResult = state.markedCorrect ? 'correct' : state.result;
+    const fb = document.getElementById('feedback-box');
+    const hintHtml = card.hint ? ` — <em style="color:var(--text-dim)">${card.hint}</em>` : '';
+    document.getElementById('q-card').classList.add(effectiveResult === 'correct' ? 'correct' : 'wrong');
+    fb.className = `feedback-box ${effectiveResult === 'correct' ? 'correct' : 'wrong'}-fb show`;
+    document.getElementById('feedback-label').textContent = effectiveResult === 'correct' ? '✓ Correct!' : '✗ Incorrect';
+    document.getElementById('feedback-body').textContent = effectiveResult === 'correct' ? 'Great job!' : 'Correct answer:';
+    document.getElementById('correct-answer-area').innerHTML = `<strong>${correct}</strong>${hintHtml}`;
+    return;
+  }
+
+  // Fresh card
+  nextBtn.style.display = 'none';
+  const allAnswers = queue.map(c => getCorrectAnswer(c)).filter(a => a !== correct);
+  shuffle(allAnswers);
+  const distractors = [...new Set(allAnswers)].slice(0, 3);
+  const options = shuffle([correct, ...distractors]);
+  // store order for restore
+  queue[current]._optionOrder = options;
+
+  optionsEl.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'test-option';
+    btn.textContent = opt;
+    btn.addEventListener('click', function() {
+      selectTestOption(btn, opt, correct, !!card.hint, card.hint || '', options);
+    });
+    optionsEl.appendChild(btn);
+  });
+}
+
+function escHtml(str) {
+  return String(str).replace(/'/g,"&#39;").replace(/"/g,"&quot;");
+}
+
+function selectTestOption(el, chosen, correct, hasHint, hint, optionOrder) {
+  if (answered) return;
+  answered = true;
+
+  document.querySelectorAll('.test-option').forEach(btn => btn.classList.add('disabled'));
+  document.getElementById('btn-next-test').style.display = '';
+
+  const fb = document.getElementById('feedback-box');
+  const lbl = document.getElementById('feedback-label');
+  const body = document.getElementById('feedback-body');
+  const area = document.getElementById('correct-answer-area');
+  const qCard = document.getElementById('q-card');
+  const hintHtml = hasHint ? ` — <em style="color:var(--text-dim)">${hint}</em>` : '';
+
+  if (chosen === correct) {
+    correctCount++;
+    el.classList.add('correct-opt');
+    qCard.classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    lbl.textContent = '✓ Correct!';
+    body.textContent = 'Great job!';
+    area.innerHTML = `<strong>${correct}</strong>${hintHtml}`;
+    cardStates[current] = { result: 'correct', chosen, optionOrder, markedCorrect: false };
+  } else {
+    wrongCount++;
+    el.classList.add('wrong-opt');
+    document.querySelectorAll('.test-option').forEach(btn => {
+      if (btn.textContent.trim() === correct) btn.classList.add('correct-opt');
+    });
+    qCard.classList.add('wrong');
+    fb.className = 'feedback-box wrong-fb show';
+    lbl.textContent = '✗ Incorrect';
+    body.textContent = 'Correct answer:';
+    area.innerHTML = `<strong>${correct}</strong>${hintHtml}`;
+    cardStates[current] = { result: 'wrong', chosen, optionOrder, markedCorrect: false };
+  }
+  updateProgress();
+  renderNavRow();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (!answered) checkAnswer();
+    else goNext();
+  }
+}
+
+function checkAnswer() {
+  if (answered) return;
+  const input = document.getElementById('answer-input').value;
+  const card = queue[current];
+  const result = compareAnswers(input, getCorrectAnswer(card));
+
+  answered = true;
+  document.getElementById('answer-input').disabled = true;
+  document.getElementById('btn-check').style.display = 'none';
+  document.getElementById('btn-skip').style.display = 'none';
+  document.getElementById('btn-next').style.display = '';
+
+  const qCard = document.getElementById('q-card');
+  const fb = document.getElementById('feedback-box');
+  const lbl = document.getElementById('feedback-label');
+  const body = document.getElementById('feedback-body');
+  const correctArea = document.getElementById('correct-answer-area');
+  const correct = getCorrectAnswer(card);
+  const hintHtml = card.hint ? ` — <em style="color:var(--text-dim)">${card.hint}</em>` : '';
+
+  if (result === 'correct') {
+    correctCount++;
+    qCard.classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    lbl.textContent = '✓ Correct!';
+    body.textContent = 'Great job!';
+    correctArea.innerHTML = `<strong>${correct}</strong>${hintHtml}`;
+    cardStates[current] = { result: 'correct', typedAnswer: input, markedCorrect: false };
+  } else if (result === 'close') {
+    correctCount++;
+    qCard.classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    lbl.textContent = '≈ Close enough';
+    body.textContent = 'Counted as correct. The correct answer:';
+    correctArea.innerHTML = `<strong>${correct}</strong>${hintHtml}`;
+    cardStates[current] = { result: 'close', typedAnswer: input, markedCorrect: false };
+  } else {
+    wrongCount++;
+    qCard.classList.add('wrong');
+    fb.className = 'feedback-box wrong-fb show';
+    lbl.textContent = '✗ Incorrect';
+    body.textContent = 'Correct answer:';
+    correctArea.innerHTML = `<strong>${correct}</strong>${hintHtml}`;
+    document.getElementById('btn-mark-correct').style.display = '';
+    cardStates[current] = { result: 'wrong', typedAnswer: input, markedCorrect: false };
+  }
+  updateProgress();
+  renderNavRow();
+}
+
+function skipCard() {
+  if (answered) { goNext(); return; }
+  wrongCount++;
+  answered = true;
+  const card = queue[current];
+  const correct = getCorrectAnswer(card);
+  const hintHtml = card.hint ? ` — <em style="color:var(--text-dim)">${card.hint}</em>` : '';
+
+  const input = document.getElementById('answer-input');
+  const typedAnswer = input ? input.value : '';
+  if (input) input.disabled = true;
+  document.getElementById('btn-check').style.display = 'none';
+  document.getElementById('btn-skip').style.display = 'none';
+  document.getElementById('btn-next').style.display = '';
+  document.getElementById('btn-mark-correct').style.display = '';
+  document.getElementById('q-card').classList.add('wrong');
+
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box wrong-fb show';
+  document.getElementById('feedback-label').textContent = '— Skipped';
+  document.getElementById('feedback-body').textContent = 'Correct answer:';
+  document.getElementById('correct-answer-area').innerHTML = `<strong>${correct}</strong>${hintHtml}`;
+  cardStates[current] = { result: 'skip', typedAnswer, markedCorrect: false };
+  updateProgress();
+  renderNavRow();
+}
+
+function markCorrect() {
+  wrongCount = Math.max(0, wrongCount - 1);
+  correctCount++;
+  if (cardStates[current]) cardStates[current].markedCorrect = true;
+  document.getElementById('btn-mark-correct').style.display = 'none';
+  document.getElementById('q-card').className = 'q-card correct';
+  document.getElementById('feedback-box').className = 'feedback-box correct-fb show';
+  document.getElementById('feedback-label').textContent = '✓ Marked as correct';
+  updateProgress();
+  renderNavRow();
+}
+
+function goNext() {
+  if (current >= queue.length - 1) { showSummary(); return; }
+  if (cardStates.every(s => s !== null)) { showSummary(); return; }
+  let next = current + 1;
+  while (next < queue.length && cardStates[next] !== null) next++;
+  if (next >= queue.length) { showSummary(); return; }
+  current = next;
+  showCard();
+}
+
+function goPrev() {
+  if (current > 0) { current--; showCard(); }
+}
+
+function renderNavRow() {
+  const navRow = document.getElementById('q-nav-row');
+  const prevBtn = document.getElementById('q-nav-prev');
+  const nextBtn2 = document.getElementById('q-nav-next');
+  const dots = document.getElementById('q-nav-dots');
+
+  if (!answered) { navRow.style.display = 'none'; return; }
+  navRow.style.display = 'flex';
+
+  prevBtn.disabled = current === 0;
+  nextBtn2.disabled = false;
+  nextBtn2.textContent = (current >= queue.length - 1) ? 'Finish' : 'Forward ›';
+
+  // Dots — show up to 15, centered on current
+  const total = queue.length;
+  const maxDots = 15;
+  let start = Math.max(0, current - Math.floor(maxDots / 2));
+  let end = Math.min(total, start + maxDots);
+  if (end - start < maxDots) start = Math.max(0, end - maxDots);
+
+  dots.innerHTML = Array.from({ length: end - start }, (_, i) => {
+    const idx = start + i;
+    const s = cardStates[idx];
+    let cls = 'q-dot';
+    if (idx === current) cls += ' current';
+    else if (!s) cls += '';
+    else if (s.markedCorrect || s.result === 'correct' || s.result === 'close') cls += ' ok';
+    else if (s.result === 'skip') cls += ' skipped';
+    else cls += ' err';
+    return `<span class="${cls}" onclick="jumpTo(${idx})" title="Question ${idx+1}"></span>`;
+  }).join('');
+}
+
+function jumpTo(idx) {
+  current = idx;
+  showCard();
+}
+
+function exitToSetup() {
+  document.getElementById('quiz-arena').classList.remove('visible');
+  document.getElementById('score-summary').classList.remove('visible');
+  document.getElementById('setup-panel').style.display = '';
+  updateStartBtn();
+}
+
+function updateProgress() {
+  const total = queue.length;
+  const done = current + (answered ? 1 : 0);
+  const pct = total > 0 ? (done / total) * 100 : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `Question ${Math.min(current+1, total)} of ${total}`;
+  document.getElementById('score-text').textContent = `✓ ${correctCount}   ✗ ${wrongCount}`;
+}
+
+function showSummary() {
+  document.getElementById('quiz-arena').classList.remove('visible');
+  document.getElementById('setup-panel').style.display = 'none';
+  const summary = document.getElementById('score-summary');
+  summary.classList.add('visible');
+
+  const total = queue.length;
+  const attempted = correctCount + wrongCount;
+  const pct = attempted > 0 ? Math.round((correctCount / attempted) * 100) : 0;
+  document.getElementById('stat-correct').textContent = correctCount;
+  document.getElementById('stat-wrong').textContent = wrongCount;
+  document.getElementById('stat-pct').textContent = pct + '%';
+
+  let emoji = '😕', title = 'Keep practicing';
+  if (pct >= 90) { emoji = '🏆'; title = 'Excellent!'; }
+  else if (pct >= 70) { emoji = '🎯'; title = 'Great result!'; }
+  else if (pct >= 50) { emoji = '📈'; title = 'Not bad, keep going!'; }
+  document.getElementById('score-emoji').textContent = emoji;
+  document.getElementById('score-title').textContent = title;
+  document.getElementById('score-subtitle').textContent = `Correct: ${correctCount} of ${total}`;
+}
+
+function resetQuiz() {
+  document.getElementById('score-summary').classList.remove('visible');
+  document.getElementById('setup-panel').style.display = '';
+  updateStartBtn();
+}
+
+/* ────────────────────────────────────────────────
+   ANSWER COMPARISON
+   ──────────────────────────────────────────────── */
+function normalize(str) {
+  return str.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[«»""'']/g, '"');
+}
+
+function compareAnswers(input, correct) {
+  const a = normalize(input);
+  const b = normalize(correct);
+  if (!a) return 'wrong';
+  if (a === b) return 'correct';
+
+  // Key words check
+  const bWords = b.split(' ').filter(w => w.length > 3);
+  const matchCount = bWords.filter(w => a.includes(w)).length;
+  const matchRatio = bWords.length > 0 ? matchCount / bWords.length : 0;
+
+  if (matchRatio >= 0.75) return 'close';
+
+  // Levenshtein for short answers
+  if (b.length < 80) {
+    const dist = levenshtein(a, b);
+    const ratio = 1 - dist / Math.max(a.length, b.length);
+    if (ratio >= 0.8) return 'close';
+  }
+
+  return 'wrong';
+}
+
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({length: m+1}, (_, i) => Array.from({length: n+1}, (_, j) => i === 0 ? j : j === 0 ? i : 0));
+  for (let i = 1; i <= m; i++)
+    for (let j = 1; j <= n; j++)
+      dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+  return dp[m][n];
+}
+
+/* ────────────────────────────────────────────────
+   GLOSSARY
+   ──────────────────────────────────────────────── */
+function buildGlossary() {
+  const cont = document.getElementById('glossary-content');
+  cont.innerHTML = '';
+  for (const [topic, cards] of Object.entries(DATA)) {
+    const sec = document.createElement('div');
+    sec.className = 'topic-section';
+    sec.dataset.topic = topic;
+
+    sec.innerHTML = `
+      <div class="topic-section-header" onclick="toggleSection(this)">
+        <h3>${topic}</h3>
+        <span class="count-badge">${cards.length}</span>
+        <span class="line"></span>
+        <i class="toggle-arrow">▾</i>
+      </div>
+      <div class="definitions-list">
+        ${cards.map(c => `
+          <div class="def-row" data-term="${c.term.toLowerCase()}" data-def="${c.definition.toLowerCase()}">
+            <div class="def-term">${c.term}</div>
+            <div class="def-meaning">${c.definition}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    cont.appendChild(sec);
+  }
+}
+
+function toggleSection(header) {
+  header.parentElement.classList.toggle('collapsed');
+}
+
+function filterGlossary(query) {
+  const q = query.trim().toLowerCase();
+  document.querySelectorAll('.topic-section').forEach(sec => {
+    let anyVisible = false;
+    sec.querySelectorAll('.def-row').forEach(row => {
+      const match = !q || row.dataset.term.includes(q) || row.dataset.def.includes(q);
+      row.classList.toggle('hidden', !match);
+      if (match) anyVisible = true;
+    });
+    sec.style.display = anyVisible ? '' : 'none';
+    if (q) sec.classList.remove('collapsed');
+  });
+}
+
+/* ────────────────────────────────────────────────
+   TABS
+   ──────────────────────────────────────────────── */
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelector(`.tab-btn[onclick="switchTab('${name}')"]`).classList.add('active');
+}
+
+/* ────────────────────────────────────────────────
+   UTILS
+   ──────────────────────────────────────────────── */
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+</script>
+</body>
+</html>
